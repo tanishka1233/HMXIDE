@@ -44,6 +44,7 @@ import com.hmx.ide.actions.filetree.NewFileAction
 import com.hmx.ide.actions.filetree.NewFolderAction
 import com.hmx.ide.actions.filetree.OpenWithAction
 import com.hmx.ide.actions.filetree.RenameAction
+import com.hmx.ide.actions.filetree.ToggleFavoriteAction
 import com.hmx.ide.actions.text.RedoAction
 import com.hmx.ide.actions.text.UndoAction
 
@@ -94,6 +95,7 @@ class EditorActivityActions {
       registry.registerAction(NewFolderAction(context, order++))
       registry.registerAction(OpenWithAction(context, order++))
       registry.registerAction(RenameAction(context, order++))
+      registry.registerAction(ToggleFavoriteAction(context, order++))
     }
 
     @JvmStatic

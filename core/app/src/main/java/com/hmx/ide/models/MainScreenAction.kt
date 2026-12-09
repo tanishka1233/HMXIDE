@@ -44,6 +44,7 @@ constructor(
     const val ACTION_OPEN_PROJECT = 1
     const val ACTION_CLONE_REPO = 2
     const val ACTION_PREFERENCES = 3
+    const val ACTION_TEMPLATE_PROJECT = 4
 
     /**
      * Get all main screen actions.
@@ -61,6 +62,11 @@ constructor(
           R.string.msg_open_existing_project,
           R.drawable.ic_folder)
 
+        val createFromTemplate = MainScreenAction(
+          ACTION_TEMPLATE_PROJECT,
+          R.string.hmx_create_from_template,
+          R.drawable.ic_folder)
+
         val cloneGitRepository = MainScreenAction(
           ACTION_CLONE_REPO,
           R.string.git_clone_repo,
@@ -73,6 +79,7 @@ constructor(
 
         Collections.addAll(this,
           createProject,
+          createFromTemplate,
           openProject,
           cloneGitRepository,
           preferences

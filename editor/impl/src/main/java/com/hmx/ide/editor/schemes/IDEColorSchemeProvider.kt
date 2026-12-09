@@ -131,8 +131,8 @@ object IDEColorSchemeProvider {
         }
 
       val name = props.getProperty(SCHEME_NAME, "Unknown")
-      val version = props.getProperty(SCHEME_VERSION, "0").toInt()
-      val isDark = props.getProperty(SCHEME_IS_DARK, "false").toBoolean()
+      val version = props.getProperty(SCHEME_VERSION, "0")?.toIntOrNull() ?: 0
+      val isDark = props.getProperty(SCHEME_IS_DARK, "false")?.toBoolean() ?: false
       val file =
         props.getProperty(SCHEME_FILE)
           ?: run {

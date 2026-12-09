@@ -673,4 +673,62 @@
   <string name="build_detail_failed">Job: %1$s\n%2$s</string>
   <string name="build_prompt_token">GitHub Personal Access Token</string>
   <string name="build_prompt_token_msg">Enter a token with `repo` and `workflow` scopes. It is stored encrypted on-device and never shared with AI providers.</string>
+
+  <!-- Acode-style editor sidebar -->
+  <string name="hmx_sidebar_search">Search</string>
+  <string name="hmx_sidebar_favorites">Favorites</string>
+  <string name="hmx_sidebar_plugins">Plugins</string>
+  <string name="hmx_sidebar_notifications">Notifications</string>
+
+  <string name="hmx_search_hint">Search in project</string>
+  <string name="hmx_search_case_sensitive">Aa</string>
+  <string name="hmx_search_whole_word">Word</string>
+  <string name="hmx_search_regex">.*</string>
+  <string name="hmx_search_empty">Type to search the opened project.</string>
+  <string name="hmx_search_failed">Search failed. Check the project folder and try again.</string>
+  <string name="hmx_searching">Searching…</string>
+  <string name="hmx_search_results">%1$d results in %2$d files</string>
+  <string name="hmx_search_no_results">No matches found.</string>
+
+  <string name="hmx_favorites_empty">No favorites yet</string>
+  <string name="hmx_favorites_empty_hint">Long press a file in the file tree and choose “Add to favorites”.</string>
+  <string name="hmx_favorite_removed">Removed from favorites</string>
+  <string name="hmx_favorite_added">Added to favorites</string>
+  <string name="hmx_add_to_favorites">Add to favorites</string>
+  <string name="hmx_remove_from_favorites">Remove from favorites</string>
+
+  <string name="hmx_notifications_clear">Clear</string>
+  <string name="hmx_notifications_cleared">Notifications cleared</string>
+  <string name="hmx_notifications_empty">No notifications</string>
+  <string name="hmx_notifications_empty_hint">Build results, errors and other IDE messages appear here.</string>
+
+  <string name="hmx_plugins_hint">Filter capabilities</string>
+  <string name="hmx_plugins_empty">No matching capability.</string>
+  <string name="hmx_plugins_note">HMX IDE ships its language and build support as built-in modules. This panel lists what is actually compiled into this build.</string>
+  <string name="hmx_plugin_java">Java language support</string>
+  <string name="hmx_plugin_java_desc">Editor, diagnostics and completion through the Java language server.</string>
+  <string name="hmx_plugin_kotlin">Kotlin language support</string>
+  <string name="hmx_plugin_kotlin_desc">Kotlin editing, diagnostics and completion.</string>
+  <string name="hmx_plugin_xml">XML and layout support</string>
+  <string name="hmx_plugin_xml_desc">XML editing and the visual layout designer.</string>
+  <string name="hmx_plugin_treesitter">Tree-sitter highlighting</string>
+  <string name="hmx_plugin_treesitter_desc">Native syntax highlighting for supported languages.</string>
+  <string name="hmx_plugin_gradle">Gradle tooling</string>
+  <string name="hmx_plugin_gradle_desc">Project sync and build integration through the Gradle Tooling API.</string>
+  <string name="hmx_plugin_git">Git support</string>
+  <string name="hmx_plugin_git_desc">Clone repositories and manage version control from the IDE.</string>
+  <string name="hmx_plugin_editor">Code editor</string>
+  <string name="hmx_plugin_editor_desc">Sora Editor with completion, diagnostics and code actions.</string>
+  <string name="hmx_plugin_templates">Project templates</string>
+  <string name="hmx_plugin_templates_desc">Create Android projects from bundled templates.</string>
+
+  <!-- Plain folder project creation -->
+  <string name="hmx_new_project">New project</string>
+  <string name="hmx_project_name_hint">Project name</string>
+  <string name="hmx_project_name_message">Creates an empty folder. No Gradle or Android files are generated automatically.</string>
+  <string name="hmx_msg_invalid_name">Enter a valid folder name without path separators.</string>
+  <string name="hmx_msg_project_exists">A folder with that name already exists.</string>
+  <string name="hmx_msg_project_create_failed">Unable to create the project folder.</string>
+  <string name="hmx_msg_project_created">Project folder created</string>
+  <string name="hmx_create_from_template">Create from template</string>
 </resources>

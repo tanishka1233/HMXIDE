@@ -101,3 +101,6 @@ crash.txt
 
 # HMX IDE project memory (per-project .hmx folders)
 .hmx/
+
+# Local UI reference screenshots
+reference-images/

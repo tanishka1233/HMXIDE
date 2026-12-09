@@ -1,18 +1,18 @@
 /*
- *  This file is part of AndroidIDE.
+ *  This file is part of HMX IDE (based on AndroidIDE).
  *
- *  AndroidIDE is free software: you can redistribute it and/or modify
+ *  HMX IDE is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
  *  the Free Software Foundation, either version 3 of the License, or
  *  (at your option) any later version.
  *
- *  AndroidIDE is distributed in the hope that it will be useful,
+ *  HMX IDE is distributed in the hope that it will be useful,
  *  but WITHOUT ANY WARRANTY; without even the implied warranty of
  *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  *  GNU General Public License for more details.
  *
  *  You should have received a copy of the GNU General Public License
- *   along with AndroidIDE.  If not, see <https://www.gnu.org/licenses/>.
+ *  along with HMX IDE.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 package com.hmx.ide.utils
@@ -39,16 +39,20 @@ import com.hmx.ide.actions.ActionsRegistry
 import com.hmx.ide.actions.FillMenuParams
 import com.hmx.ide.actions.SidebarActionItem
 import com.hmx.ide.actions.internal.DefaultActionsRegistry
+import com.hmx.ide.actions.sidebar.FavoritesSidebarAction
 import com.hmx.ide.actions.sidebar.FileTreeSidebarAction
+import com.hmx.ide.actions.sidebar.NotificationsSidebarAction
+import com.hmx.ide.actions.sidebar.PluginsSidebarAction
+import com.hmx.ide.actions.sidebar.SearchFilesSidebarAction
 import com.hmx.ide.fragments.sidebar.EditorSidebarFragment
 import java.lang.ref.WeakReference
 
-
 /**
- * Sets up the actions that are shown in the
- * [EditorActivityKt][com.hmx.ide.activities.editor.EditorActivityKt]'s drawer's sidebar.
+ * Sets up the actions that are shown in the editor activity's sidebar rail.
  *
- * @author Akash Yadav
+ * The rail mirrors the Acode sidebar: Files, Search, Plugins, Notifications and Favorites.
+ * Further entries can be added by registering another [SidebarActionItem] at
+ * [ActionItem.Location.EDITOR_SIDEBAR].
  */
 internal object EditorSidebarActions {
 
@@ -57,11 +61,11 @@ internal object EditorSidebarActions {
     val registry = ActionsRegistry.getInstance()
     var order = -1
 
-    // File Tree remains the default content of the navigation drawer (slide-out panel).
-    // The rail with its icon buttons was removed; Settings and Close Project are now
-    // exposed via the editor toolbar's overflow menu.
-    @Suppress("KotlinConstantConditions")
     registry.registerAction(FileTreeSidebarAction(context, ++order))
+    registry.registerAction(SearchFilesSidebarAction(context, ++order))
+    registry.registerAction(PluginsSidebarAction(context, ++order))
+    registry.registerAction(NotificationsSidebarAction(context, ++order))
+    registry.registerAction(FavoritesSidebarAction(context, ++order))
   }
 
   @JvmStatic
@@ -69,6 +73,7 @@ internal object EditorSidebarActions {
     val binding = sidebarFragment.getBinding() ?: return
     val controller = binding.fragmentContainer.getFragment<NavHostFragment>().navController
     val context = sidebarFragment.requireContext()
+    val rail = binding.navigation
 
     val registry = ActionsRegistry.getInstance()
     val actions = registry.getActions(ActionItem.Location.EDITOR_SIDEBAR)
@@ -76,8 +81,48 @@ internal object EditorSidebarActions {
       return
     }
 
+    (rail.background as? MaterialShapeDrawable)?.apply {
+      shapeAppearanceModel = shapeAppearanceModel.roundedOnRight()
+    }
+
+    rail.menu.clear()
+
     val data = ActionData()
     data.put(Context::class.java, context) // needed for inflating the menu
+
+    val titleRef = WeakReference(binding.title)
+    val params = FillMenuParams(data, ActionItem.Location.EDITOR_SIDEBAR,
+      rail.menu) { actionsRegistry, action, item, actionsData ->
+
+      action as SidebarActionItem
+
+      if (action.fragmentClass == null) {
+        // this action does not show any fragment
+        // execute the action instead
+        (actionsRegistry as DefaultActionsRegistry).executeAction(action, actionsData)
+        return@FillMenuParams true
+      }
+
+      return@FillMenuParams try {
+        controller.navigate(action.id, navOptions {
+          launchSingleTop = true
+          restoreState = true
+        })
+
+        // Return true only if the destination we've navigated to matches the MenuItem
+        val result = controller.currentDestination?.matchDestination(action.id) == true
+        if (result) {
+          item.isChecked = true
+          titleRef.get()?.text = item.title
+        }
+
+        result
+      } catch (e: IllegalArgumentException) {
+        false
+      }
+    }
+
+    registry.fillMenu(params)
 
     controller.graph = controller.createGraph(startDestination = FileTreeSidebarAction.ID) {
       actions.forEach { (actionId, action) ->
@@ -102,12 +147,40 @@ internal object EditorSidebarActions {
         destination(builder)
       }
     }
+
+    val railRef = WeakReference(rail)
+    controller.addOnDestinationChangedListener(
+      object : NavController.OnDestinationChangedListener {
+        override fun onDestinationChanged(
+          controller: NavController,
+          destination: NavDestination,
+          arguments: Bundle?
+        ) {
+          val railView = railRef.get()
+          if (railView == null) {
+            controller.removeOnDestinationChangedListener(this)
+            return
+          }
+          railView.menu.forEach { item ->
+            if (destination.matchDestination(item.itemId)) {
+              item.isChecked = true
+              titleRef.get()?.text = item.title
+            }
+          }
+        }
+      })
+
+    // make sure the 'File tree' item is checked by default
+    rail.menu.findItem(FileTreeSidebarAction.ID.hashCode())?.also {
+      it.isChecked = true
+      binding.title.text = it.title
+    }
   }
 
   /**
    * Determines whether the given `route` matches the NavDestination. This handles
-   * both the default case (the destination's route matches the given route) and the nested case where
-   * the given route is a parent/grandparent/etc of the destination.
+   * both the default case (the destination's route matches the given route) and the nested case
+   * where the given route is a parent/grandparent/etc of the destination.
    */
   @JvmStatic
   internal fun NavDestination.matchDestination(route: String): Boolean =

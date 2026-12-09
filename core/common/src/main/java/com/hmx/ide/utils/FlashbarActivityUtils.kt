@@ -31,6 +31,8 @@ import androidx.annotation.StringRes
 import com.blankj.utilcode.util.ThreadUtils
 import com.hmx.ide.flashbar.Flashbar
 import com.hmx.ide.flashbar.Flashbar.Gravity.TOP
+import com.hmx.ide.notifications.IDENotificationType
+import com.hmx.ide.notifications.IDENotifications
 import com.hmx.ide.resources.R
 import com.hmx.ide.utils.FlashType.ERROR
 import com.hmx.ide.utils.FlashType.INFO
@@ -77,28 +79,34 @@ fun Activity.flashMessage(@StringRes msg: Int, type: FlashType) {
 
 fun Activity.flashSuccess(msg: String?) {
   msg ?: return
+  IDENotifications.add(msg, IDENotificationType.SUCCESS)
   flashbarBuilder().successIcon().message(msg).showOnUiThread()
 }
 
 fun Activity.flashError(msg: String?) {
   msg ?: return
+  IDENotifications.add(msg, IDENotificationType.ERROR)
   flashbarBuilder().errorIcon().message(msg).showOnUiThread()
 }
 
 fun Activity.flashInfo(msg: String?) {
   msg ?: return
+  IDENotifications.add(msg, IDENotificationType.INFO)
   flashbarBuilder().infoIcon().message(msg).showOnUiThread()
 }
 
 fun Activity.flashSuccess(@StringRes msg: Int) {
+  IDENotifications.add(getString(msg), IDENotificationType.SUCCESS)
   flashbarBuilder().successIcon().message(msg).showOnUiThread()
 }
 
 fun Activity.flashError(@StringRes msg: Int) {
+  IDENotifications.add(getString(msg), IDENotificationType.ERROR)
   flashbarBuilder().errorIcon().message(msg).showOnUiThread()
 }
 
 fun Activity.flashInfo(@StringRes msg: Int) {
+  IDENotifications.add(getString(msg), IDENotificationType.INFO)
   flashbarBuilder().infoIcon().message(msg).showOnUiThread()
 }
 

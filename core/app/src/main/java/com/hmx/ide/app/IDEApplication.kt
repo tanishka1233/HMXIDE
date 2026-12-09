@@ -35,6 +35,9 @@ import androidx.work.WorkManager
 import com.hmx.ide.crash.CrashReport
 import com.hmx.ide.crash.CrashNotifier
 import com.hmx.ide.crash.CrashOverlay
+import com.hmx.ide.favorites.IDEFavorites
+import com.hmx.ide.notifications.IDENotificationType
+import com.hmx.ide.notifications.IDENotifications
 import com.google.android.material.color.DynamicColors
 import com.hmx.ide.BuildConfig
 import com.hmx.ide.activities.CrashHandlerActivity
@@ -84,10 +87,6 @@ class IDEApplication : BaseApplication() {
   private val applicationScope = MainScope()
 
   init {
-    if (!VMUtils.isJvm() && !isCrashProcess()) {
-      TreeSitter.loadLibrary()
-    }
-
     RecyclableObjectPool.DEBUG = BuildConfig.DEBUG
   }
 
@@ -103,6 +102,27 @@ class IDEApplication : BaseApplication() {
     Thread.setDefaultUncaughtExceptionHandler { thread, th -> handleCrash(thread, th) }
 
     super.onCreate()
+
+    // The stores must be ready before any flashbar message is shown: flashbar helpers record
+    // their messages into the notifications panel.
+    IDENotifications.init(this)
+    IDEFavorites.init(this)
+
+    // Load the native Tree-sitter library only after the crash handler is installed. A missing or
+    // incompatible .so used to crash the process during Application construction, before any
+    // crash UI could be shown. Now the failure is logged and surfaced in the notifications panel,
+    // and the rest of the IDE can still start.
+    if (!VMUtils.isJvm()) {
+      try {
+        TreeSitter.loadLibrary()
+      } catch (error: Throwable) {
+        log.error("Unable to load the Tree-sitter native library", error)
+        IDENotifications.add(
+          "Tree-sitter native library failed to load: ${error.message}",
+          IDENotificationType.ERROR
+        )
+      }
+    }
 
     if (BuildConfig.DEBUG) {
       StrictMode.setVmPolicy(

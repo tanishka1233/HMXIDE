@@ -16,6 +16,7 @@ import com.hmx.ide.app.BaseIDEActivity
 import com.hmx.ide.common.databinding.LayoutDialogProgressBinding
 import com.hmx.ide.databinding.FragmentMainBinding
 import com.hmx.ide.models.MainScreenAction
+import com.hmx.ide.preferences.internal.GeneralPreferences
 import com.hmx.ide.preferences.databinding.LayoutDialogTextInputBinding
 import com.hmx.ide.resources.R.string
 import com.hmx.ide.tasks.runOnUiThread
@@ -58,6 +59,7 @@ class MainFragment : BaseFragment() {
       val onClick = { action: MainScreenAction, _: View ->
         when (action.id) {
           MainScreenAction.ACTION_CREATE_PROJECT -> showCreateProject()
+          MainScreenAction.ACTION_TEMPLATE_PROJECT -> showCreateFromTemplate()
           MainScreenAction.ACTION_OPEN_PROJECT -> showOpenProjectSheet()
           MainScreenAction.ACTION_CLONE_REPO -> cloneGitRepo()
           MainScreenAction.ACTION_PREFERENCES -> gotoPreferences()
@@ -82,7 +84,76 @@ class MainFragment : BaseFragment() {
   }
 
   private fun showCreateProject() {
+    val input = LayoutDialogTextInputBinding.inflate(layoutInflater)
+    input.name.setHint(string.hmx_project_name_hint)
+
+    val dialog = DialogUtils.newMaterialDialogBuilder(requireContext())
+      .setTitle(string.hmx_new_project)
+      .setMessage(string.hmx_project_name_message)
+      .setView(input.root)
+      .setPositiveButton(android.R.string.ok, null)
+      .setNegativeButton(android.R.string.cancel, null)
+      .create()
+
+    dialog.setOnShowListener {
+      dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+        val name = input.name.editText?.text?.toString()?.trim().orEmpty()
+        val error = validateProjectName(name)
+        if (error != null) {
+          input.name.error = getString(error)
+          return@setOnClickListener
+        }
+
+        input.name.error = null
+        dialog.dismiss()
+        createProjectFolder(name)
+      }
+    }
+
+    dialog.show()
+  }
+
+  /**
+   * Opens the template picker. This is a separate, explicit action so that creating a plain
+   * folder never generates Gradle or Android files behind the user's back.
+   */
+  private fun showCreateFromTemplate() {
     viewModel.setScreen(MainViewModel.SCREEN_TEMPLATE_LIST)
+  }
+
+  private fun validateProjectName(name: String): Int? {
+    if (name.isBlank() || name == "." || name == "..") {
+      return string.hmx_msg_invalid_name
+    }
+
+    if (name.any { it in "\\/:*?\"<>|" }) {
+      return string.hmx_msg_invalid_name
+    }
+
+    if (File(Environment.PROJECTS_DIR, name).exists()) {
+      return string.hmx_msg_project_exists
+    }
+
+    return null
+  }
+
+  private fun createProjectFolder(name: String) {
+    val dir = File(Environment.PROJECTS_DIR, name)
+    val created = try {
+      dir.mkdirs() || dir.isDirectory
+    } catch (err: Throwable) {
+      log.error("Unable to create project folder {}", dir, err)
+      false
+    }
+
+    if (!created) {
+      flashError(string.hmx_msg_project_create_failed)
+      return
+    }
+
+    GeneralPreferences.addRecentProject(dir.absolutePath)
+    flashSuccess(string.hmx_msg_project_created)
+    openProject(dir)
   }
 
   fun openProject(root: File) {
