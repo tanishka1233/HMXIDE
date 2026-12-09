@@ -34,6 +34,8 @@
 - Universal APK is produced (ABI splits disabled) to avoid native-library ABI
   mismatches.
 - Release builds fall back to debug signing when no signing secrets are configured.
+- Debug and Release APKs now build successfully on GitHub Actions
+  (run `48290972193`, commit `0fe8a89`).
 
 ### Documentation
 

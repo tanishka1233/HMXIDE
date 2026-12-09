@@ -30,12 +30,27 @@ Build command:
 
 ## Results
 
-| Run | Commit | Debug APK | Release APK | Notes |
-| --- | --- | --- | --- | --- |
-| _pending_ | _pending_ | _pending_ | _pending_ | First run of the consolidated workflow. |
+Run [`48290972193`](https://github.com/tanishka1233/HMXIDE/actions/runs/48290972193)
+on commit `0fe8a89` (`dev`) — **success**.
 
-The baseline `android-build` run on upstream `dev` (`f5dcb97`) succeeded before these
-changes, confirming that the toolchain, SDK setup and signing workaround are valid.
+| Job | Result | Artifact | Size |
+| --- | --- | --- | --- |
+| Build debug APK | success | `HMX-IDE-debug-apk/HMX-IDE-debug-universal.apk` | 77,288,003 bytes |
+| Build release APK | success | `HMX-IDE-release-apk/HMX-IDE-release-universal.apk` | 60,274,272 bytes |
+| Release mappings | success | `release-mappings/` | R8 mapping, seeds, usage |
+
+APK inspection:
+
+- `packageName = com.hmx.ide`, `versionCode = 10`, `versionName = v0.1.0-dev`.
+- `minSdk 26`, `targetSdk 34`, `compileSdk 34`.
+- Universal payload contains `arm64-v8a`, `armeabi-v7a` and `x86` native libraries,
+  including `libandroid-tree-sitter.so` and the Tree-sitter language `.so` files, so
+  a single APK works across ABI variants.
+
+Two intermediate runs failed on the same Kotlin type error in
+`ProjectSearchEngine` (`List` vs `MutableList`); that was fixed in `0fe8a89`. The
+baseline `android-build` run on upstream `dev` (`f5dcb97`) also succeeded, confirming
+the toolchain, SDK setup and signing workaround.
 
 ## Artifacts
 
@@ -58,6 +73,10 @@ Expected artifact names:
 
 - `actions/setup-java@v4` and older Node 20-based actions emit deprecation warnings.
   They do not fail the build. Upgrading them is a separate maintenance change.
+- The release lint run reports two pre-existing layout/kapt annotations
+  (“Expected non-nullable value”, “@id/actions is not a sibling…”). `lint.abortOnError`
+  is `false` in this project, so they are reported as annotations and do not fail the
+  APK job.
 - The Android emulator/connected-test jobs from upstream `build.yml` are intentionally
   not part of this workflow; this workflow’s contract is “produce Debug and Release
   APKs”.
