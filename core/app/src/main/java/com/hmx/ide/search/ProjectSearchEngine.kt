@@ -102,7 +102,9 @@ object ProjectSearchEngine {
       }
     }
 
-    results.mapValues { it.value.toList() }
+    val output = LinkedHashMap<File, List<SearchResult>>(results.size)
+    results.forEach { (file, matches) -> output[file] = matches.toList() }
+    output
   }
 
   private fun buildPattern(
