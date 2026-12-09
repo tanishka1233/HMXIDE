@@ -77,7 +77,7 @@ object ProjectSearchEngine {
     val pattern = buildPattern(query, caseSensitive, wholeWord, useRegex)
       ?: return@withContext emptyMap()
 
-    val results = LinkedHashMap<File, MutableList<SearchResult>>()
+    val results = LinkedHashMap<File, List<SearchResult>>()
     var total = 0
 
     val files = ArrayList<File>(128)
